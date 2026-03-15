@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reelax Launch — Self-Serve Campaign Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0F2D5C;
+  --blue: #1D5FD4;
+  --blue-light: #3B82F6;
+  --blue-pale: #EFF6FF;
+  --teal: #0B8A7E;
+  --teal-light: #E6F7F6;
+  --orange: #E05A1C;
+  --orange-light: #FEF3EC;
+  --green: #12855A;
+  --green-light: #EDFAF4;
+  --purple: #6D28D9;
+  --purple-light: #F5F0FF;
+  --gray-900: #111827;
+  --gray-700: #374151;
+  --gray-500: #6B7280;
+  --gray-300: #D1D5DB;
+  --gray-100: #F3F4F6;
+  --gray-50: #F9FAFB;
+  --white: #FFFFFF;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.04);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #F0F4FA;
+  color: var(--gray-900);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCREEN SYSTEM ─────────────────────────────────────────── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── TOP NAV ──────────────────────────────────────────────── */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-100);
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+.logo {
+  font-family: 'Sora', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo-dot { width: 8px; height: 8px; background: var(--blue-light); border-radius: 50%; }
+.logo span { color: var(--blue-light); }
+.progress-bar-wrap {
+  flex: 1;
+  max-width: 320px;
+  margin: 0 40px;
+}
+.progress-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.pstep {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gray-300);
+  white-space: nowrap;
+}
+.pstep.done { color: var(--blue); }
+.pstep.active { color: var(--navy); }
+.pstep-dot {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--gray-300);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  background: var(--white);
+  color: var(--gray-300);
+  flex-shrink: 0;
+}
+.pstep.done .pstep-dot { background: var(--blue); border-color: var(--blue); color: white; }
+.pstep.active .pstep-dot { border-color: var(--navy); color: var(--navy); }
+.pstep-line { flex: 1; height: 1px; background: var(--gray-300); min-width: 16px; }
+.pstep-line.done { background: var(--blue); }
+
+.user-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--gray-50); border-radius: 20px; padding: 4px 12px 4px 4px;
+  font-size: 13px; color: var(--gray-700); font-weight: 500;
+}
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+
+/* ── PAGE LAYOUT ──────────────────────────────────────────── */
+.page-body {
+  flex: 1;
+  padding: 32px 24px 40px;
+  max-width: 820px;
+  margin: 0 auto;
+  width: 100%;
+}
+.page-body.wide { max-width: 1060px; }
+
+/* ── CARDS ────────────────────────────────────────────────── */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.card-sm { padding: 20px; }
+
+/* ── TYPOGRAPHY ───────────────────────────────────────────── */
+.page-title { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 700; color: var(--navy); margin-bottom: 6px; line-height: 1.3; }
+.page-sub { font-size: 15px; color: var(--gray-500); margin-bottom: 28px; line-height: 1.5; }
+.section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-500); margin-bottom: 14px; }
+.card-title { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+.card-sub { font-size: 13px; color: var(--gray-500); margin-bottom: 18px; line-height: 1.5; }
+
+/* ── BUTTONS ──────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 24px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+  cursor: pointer; border: none; transition: all 0.15s ease; font-family: 'DM Sans', sans-serif;
+  text-decoration: none;
+}
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:hover { background: var(--navy); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(29,95,212,0.3); }
+.btn-secondary { background: var(--gray-100); color: var(--gray-700); }
+.btn-secondary:hover { background: var(--gray-200, #E5E7EB); }
+.btn-ghost { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); }
+.btn-ghost:hover { background: var(--blue-pale); }
+.btn-lg { padding: 14px 32px; font-size: 15px; border-radius: var(--radius-sm); }
+.btn-sm { padding: 8px 16px; font-size: 13px; border-radius: var(--radius-xs); }
+.btn-full { width: 100%; }
+.btn-green { background: var(--green); color: white; }
+.btn-green:hover { background: #0a6b47; transform: translateY(-1px); }
+
+/* ── TAGS ─────────────────────────────────────────────────── */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+.tag-blue { background: var(--blue-pale); color: var(--blue); }
+.tag-green { background: var(--green-light); color: var(--green); }
+.tag-orange { background: var(--orange-light); color: var(--orange); }
+.tag-teal { background: var(--teal-light); color: var(--teal); }
+.tag-purple { background: var(--purple-light); color: var(--purple); }
+.tag-gray { background: var(--gray-100); color: var(--gray-500); }
+
+/* ────────────────────────────────────────────────────────────
+   SCREEN 0 — SPLASH / WELCOME
+──────────────────────────────────────────────────────────── */
+#s0 {
+  background: linear-gradient(135deg, var(--navy) 0%, #163A7A 60%, #1D5FD4 100%);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+#s0::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.splash-content { position: relative; z-index: 1; max-width: 520px; padding: 40px 24px; }
+.splash-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.8);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px; padding: 6px 16px; font-size: 12px; font-weight: 600;
+  margin-bottom: 24px; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.splash-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 42px; font-weight: 800;
+  color: white; line-height: 1.15; margin-bottom: 8px;
+}
+.splash-title span { color: #60A5FA; }
+.splash-tagline { font-size: 17px; color: rgba(255,255,255,0.65); margin-bottom: 40px; line-height: 1.6; }
+.splash-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px; margin-bottom: 40px;
+}
+.stat-box {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-sm); padding: 16px 12px;
+}
+.stat-num { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 800; color: #60A5FA; }
+.stat-lbl { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 4px; }
+.splash-btn {
+  background: white; color: var(--navy);
+  padding: 16px 40px; border-radius: var(--radius-sm);
+  font-size: 16px; font-weight: 700; cursor: pointer; border: none;
+  font-family: 'Sora', sans-serif;
+  transition: all 0.2s; display: inline-flex; align-items: center; gap: 10px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+}
+.splash-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.25); }
+.splash-note { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 14px; }
+
+/* ────────────────────────────────────────────────────────────
+   SCREEN 1 — ONBOARDING / CONVERSATIONAL
+──────────────────────────────────────────────────────────── */
+.chat-container { display: flex; flex-direction: column; gap: 16px; }
+.chat-bubble-wrap {
+  display: flex; align-items: flex-start; gap: 12px;
+  animation: slideUp 0.3s ease forwards;
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.chat-avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px;
+}
+.chat-bot .chat-avatar { background: var(--navy); color: white; }
+.chat-user .chat-avatar { background: var(--blue-light); color: white; }
+.chat-user { flex-direction: row-reverse; }
+.chat-msg {
+  max-width: 75%; padding: 14px 18px; border-radius: 16px;
+  font-size: 14px; line-height: 1.6; color: var(--gray-900);
+}
+.chat-bot .chat-msg { background: var(--white); box-shadow: var(--shadow-sm); border-top-left-radius: 4px; }
+.chat-user .chat-msg { background: var(--blue); color: white; border-top-right-radius: 4px; }
+.chat-name { font-size: 11px; font-weight: 600; color: var(--gray-500); margin-bottom: 5px; }
+.chat-user .chat-name { text-align: right; }
+
+.choices-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin-top: 8px;
+}
+.choice-btn {
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--gray-300); background: white;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: all 0.15s; text-align: left;
+  display: flex; align-items: center; gap: 10px;
+  color: var(--gray-700);
+}
+.choice-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-pale); transform: translateY(-1px); }
+.choice-btn.selected { border-color: var(--blue); background: var(--blue-pale); color: var(--blue); }
+.choice-icon { font-size: 20px; }
+
+.input-row {
+  display: flex; gap: 10px; margin-top: 8px;
+}
+.budget-input {
+  flex: 1; padding: 12px 16px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--gray-300); font-size: 14px;
+  font-family: 'DM Sans', sans-serif; outline: none;
+  transition: border-color 0.15s;
+}
+.budget-input:focus { border-color: var(--blue); }
+
+.typing-indicator {
+  display: flex; align-items: center; gap: 5px; padding: 14px 18px;
+  background: var(--white); border-radius: 16px; border-top-left-radius: 4px;
+  box-shadow: var(--shadow-sm); width: fit-content;
+}
+.typing-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--gray-300);
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce { 0%, 80%, 100% { transform: scale(1); opacity: 0.4; } 40% { transform: scale(1.3); opacity: 1; } }
+
+.strategy-preview {
+  background: linear-gradient(135deg, var(--blue-pale), #DBEAFE);
+  border: 1.5px solid #BFDBFE;
+  border-radius: var(--radius-sm); padding: 16px;
+  margin-top: 8px;
+}
+.strategy-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #DBEAFE; }
+.strategy-row:last-child { border-bottom: none; }
+.strategy-label { font-size: 12px; color: var(--gray-500); }
+.strategy-value { font-size: 13px; font-weight: 600; color: var(--navy); }
+
+/* ────────────────────────────────────────────────────────────
+   SCREEN 2 — INFLUENCER DISCOVERY
+──────────────────────────────────────────────────────────── */
+.creator-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px; margin-bottom: 24px;
+}
+.creator-card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow-md); padding: 20px;
+  border: 2px solid transparent; transition: all 0.2s; cursor: pointer;
+  position: relative;
+}
+.creator-card:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.creator-card.selected { border-color: var(--blue); background: var(--blue-pale); }
+.creator-card.compare-mode { border-color: var(--purple); background: var(--purple-light); }
+
+.match-score {
+  position: absolute; top: 14px; right: 14px;
+  width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora', sans-serif; font-weight: 800; font-size: 13px;
+}
+.match-high { background: var(--green-light); color: var(--green); border: 2px solid #86EFAC; }
+.match-med { background: var(--blue-pale); color: var(--blue); border: 2px solid #BFDBFE; }
+
+.creator-avatar {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 12px;
+}
+.creator-name { font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+.creator-handle { font-size: 11px; color: var(--gray-500); margin-bottom: 12px; }
+.creator-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+}
+.cstat { text-align: center; background: var(--gray-50); border-radius: var(--radius-xs); padding: 8px 6px; }
+.cstat-val { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700; color: var(--navy); }
+.cstat-lbl { font-size: 10px; color: var(--gray-500); margin-top: 1px; }
+.auth-bar-wrap { margin-bottom: 12px; }
+.auth-bar-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--gray-500); margin-bottom: 4px; }
+.auth-bar { height: 5px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+.auth-bar-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width 0.6s ease; }
+.price-row { display: flex; justify-content: space-between; align-items: center; }
+.price-val { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700; color: var(--navy); }
+
+.compare-bar {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow-md); padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; border: 1.5px solid var(--purple-light);
+}
+.compare-info { font-size: 13px; color: var(--gray-700); }
+.compare-info span { font-weight: 600; color: var(--purple); }
+
+/* COMPARISON TABLE */
+.comp-table {
+  width: 100%; border-collapse: collapse;
+  background: var(--white); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow-md);
+}
+.comp-table th {
+  background: var(--navy); color: white; padding: 14px 16px;
+  text-align: left; font-size: 13px; font-weight: 600;
+  font-family: 'Sora', sans-serif;
+}
+.comp-table th:first-child { width: 160px; }
+.comp-table td {
+  padding: 12px 16px; font-size: 13px; color: var(--gray-700);
+  border-bottom: 1px solid var(--gray-100);
+}
+.comp-table tr:last-child td { border-bottom: none; }
+.comp-table tr:nth-child(even) td { background: var(--gray-50); }
+.comp-table .metric-name { font-weight: 600; color: var(--gray-900); }
+.comp-table .winner { color: var(--green); font-weight: 700; }
+.comp-table .loser { color: var(--gray-400, #9CA3AF); }
+.comp-top td { background: var(--blue-pale) !important; }
+
+/* ────────────────────────────────────────────────────────────
+   SCREEN 3 — BUDGET SIMULATOR
+──────────────────────────────────────────────────────────── */
+.sim-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.sim-left { }
+.sim-right { }
+
+.budget-slider-wrap { margin-bottom: 20px; }
+.slider-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.slider-label-text { font-size: 13px; font-weight: 600; color: var(--gray-700); }
+.slider-value { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 800; color: var(--blue); }
+input[type=range] {
+  width: 100%; -webkit-appearance: none;
+  height: 6px; background: var(--gray-200, #E5E7EB); border-radius: 3px; outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--blue);
+  box-shadow: 0 2px 8px rgba(29,95,212,0.3); cursor: pointer;
+  border: 2px solid white;
+}
+
+.roi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.roi-card {
+  background: var(--white); border-radius: var(--radius-sm);
+  padding: 16px; text-align: center; border: 1px solid var(--gray-100);
+}
+.roi-card.highlight { background: var(--navy); border-color: var(--navy); }
+.roi-val { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 800; color: var(--navy); }
+.roi-card.highlight .roi-val { color: #60A5FA; }
+.roi-card.highlight .roi-lbl { color: rgba(255,255,255,0.6); }
+.roi-lbl { font-size: 11px; color: var(--gray-500); margin-top: 3px; }
+.roi-bench { font-size: 10px; margin-top: 4px; }
+.bench-good { color: var(--green); font-weight: 600; }
+.bench-avg { color: var(--orange); font-weight: 600; }
+
+.alloc-table { width: 100%; }
+.alloc-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--gray-100);
+}
+.alloc-row:last-child { border-bottom: none; }
+.alloc-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.alloc-info { flex: 1; }
+.alloc-name { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+.alloc-detail { font-size: 11px; color: var(--gray-500); }
+.alloc-right { text-align: right; }
+.alloc-price { font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700; color: var(--navy); }
+.alloc-reach { font-size: 11px; color: var(--gray-500); }
+
+.bench-bar-wrap { margin-top: 16px; }
+.bench-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.bench-label { font-size: 12px; color: var(--gray-600, #4B5563); width: 60px; flex-shrink: 0; }
+.bench-track { flex: 1; height: 8px; background: var(--gray-100); border-radius: 4px; overflow: hidden; position: relative; }
+.bench-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+.bench-you { background: var(--blue); }
+.bench-avg-line { background: var(--gray-300); }
+.bench-num { font-size: 12px; font-weight: 600; color: var(--gray-700); width: 40px; text-align: right; }
+
+.insight-box {
+  background: var(--green-light); border: 1.5px solid #86EFAC;
+  border-radius: var(--radius-sm); padding: 14px 16px;
+  display: flex; gap: 10px; align-items: flex-start; margin-top: 16px;
+}
+.insight-icon { font-size: 18px; flex-shrink: 0; }
+.insight-text { font-size: 13px; color: var(--green); line-height: 1.5; font-weight: 500; }
+
+/* ────────────────────────────────────────────────────────────
+   SCREEN 4 — LAUNCH / CHECKOUT
+──────────────────────────────────────────────────────────── */
+.launch-grid { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+
+.brief-field { margin-bottom: 16px; }
+.field-label { font-size: 12px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; display: block; }
+.field-input {
+  width: 100%; padding: 11px 14px; border-radius: var(--radius-xs);
+  border: 1.5px solid var(--gray-300); font-size: 13px;
+  font-family: 'DM Sans', sans-serif; outline: none; color: var(--gray-900);
+  transition: border-color 0.15s; background: white;
+}
+.field-input:focus { border-color: var(--blue); }
+.field-textarea { min-height: 80px; resize: vertical; }
+
+.creator-list-compact { margin-bottom: 20px; }
+.creator-compact-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+.creator-compact-row:last-child { border-bottom: none; }
+.cc-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.cc-info { flex: 1; }
+.cc-name { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+.cc-del { font-size: 11px; color: var(--gray-500); }
+.cc-price { font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700; color: var(--navy); }
+
+.order-summary { background: var(--gray-50); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 16px; }
+.order-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; color: var(--gray-600, #4B5563); }
+.order-row.total { border-top: 1.5px solid var(--gray-300); margin-top: 8px; padding-top: 12px; font-weight: 700; color: var(--navy); font-size: 15px; }
+
+.escrow-note {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--blue-pale); border-radius: var(--radius-xs);
+  padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: var(--blue);
+  font-weight: 500;
+}
+
+/* ────────────────────────────────────────────────────────────
+   SCREEN 5 — LIVE DASHBOARD
+──────────────────────────────────────────────────────────── */
+.metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.metric-card {
+  background: var(--white); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm); padding: 18px;
+  border-top: 3px solid transparent;
+}
+.metric-card.mc-blue { border-top-color: var(--blue); }
+.metric-card.mc-green { border-top-color: var(--green); }
+.metric-card.mc-orange { border-top-color: var(--orange); }
+.metric-card.mc-purple { border-top-color: var(--purple); }
+.metric-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); margin-bottom: 8px; }
+.metric-val { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+.metric-sub { font-size: 11px; color: var(--gray-500); }
+.metric-good { color: var(--green); font-weight: 600; }
+.metric-warn { color: var(--orange); font-weight: 600; }
+
+.health-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700;
+}
+.health-green { background: var(--green-light); color: var(--green); }
+.health-amber { background: #FEF9C3; color: #854D0E; }
+.health-red { background: var(--orange-light); color: var(--orange); }
+.health-dot { width: 8px; height: 8px; border-radius: 50%; }
+.health-green .health-dot { background: var(--green); }
+.health-amber .health-dot { background: #CA8A04; }
+
+.creator-perf-table { width: 100%; }
+.cpt-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--gray-100);
+}
+.cpt-row:last-child { border-bottom: none; }
+.cpt-name { flex: 1; font-size: 13px; font-weight: 600; color: var(--gray-900); }
+.cpt-bar-wrap { flex: 2; }
+.cpt-bar-track { height: 7px; background: var(--gray-100); border-radius: 4px; overflow: hidden; }
+.cpt-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+.cpt-bar-blue { background: var(--blue); }
+.cpt-bar-green { background: var(--green); }
+.cpt-bar-orange { background: var(--orange); }
+.cpt-pct { font-size: 12px; font-weight: 700; color: var(--navy); width: 36px; text-align: right; flex-shrink: 0; }
+.cpt-status { flex-shrink: 0; }
+
+.alert-box {
+  background: #FEF3EC; border: 1.5px solid #FCA97A;
+  border-radius: var(--radius-sm); padding: 14px 16px;
+  display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px;
+}
+.alert-icon { font-size: 18px; flex-shrink: 0; }
+.alert-title { font-size: 13px; font-weight: 700; color: var(--orange); margin-bottom: 4px; }
+.alert-body { font-size: 12px; color: var(--gray-700); line-height: 1.5; }
+.alert-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+/* ── BOTTOM NAV ───────────────────────────────────────────── */
+.bottombar {
+  background: var(--white); border-top: 1px solid var(--gray-100);
+  padding: 14px 24px; display: flex; justify-content: flex-end; gap: 12px;
+  position: sticky; bottom: 0; z-index: 100; box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+}
+.step-counter { font-size: 12px; color: var(--gray-500); align-self: center; margin-right: auto; }
+
+/* ── FUNNEL CHART ──────────────────────────────────────────── */
+.funnel { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
+.funnel-row { display: flex; align-items: center; gap: 12px; }
+.funnel-label { font-size: 11px; color: var(--gray-500); width: 90px; text-align: right; flex-shrink: 0; }
+.funnel-bar-wrap { flex: 1; }
+.funnel-bar { height: 28px; border-radius: var(--radius-xs); display: flex; align-items: center; padding-left: 12px; transition: width 0.8s ease; }
+.funnel-bar span { font-size: 12px; font-weight: 700; color: white; }
+.funnel-num { font-size: 12px; color: var(--gray-500); width: 52px; flex-shrink: 0; }
+
+/* ── MISC ─────────────────────────────────────────────────── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.green-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--green-light); color: var(--green); border-radius: 20px; padding: 4px 10px; font-size: 11px; font-weight: 700; }
+.divider { height: 1px; background: var(--gray-100); margin: 20px 0; }
+.text-muted { color: var(--gray-500); }
+.text-sm { font-size: 12px; }
+.font-bold { font-weight: 700; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mb-16 { margin-bottom: 16px; }
+
+/* ── SUCCESS SCREEN ───────────────────────────────────────── */
+.success-wrap {
+  text-align: center; padding: 60px 24px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.success-icon {
+  width: 80px; height: 80px; border-radius: 50%; background: var(--green-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; margin-bottom: 24px;
+  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.success-title { font-family: 'Sora', sans-serif; font-size: 28px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+.success-sub { font-size: 15px; color: var(--gray-500); margin-bottom: 32px; line-height: 1.6; max-width: 400px; }
+.success-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 32px; max-width: 480px; width: 100%; }
+.success-card { background: white; border-radius: var(--radius-sm); padding: 16px; box-shadow: var(--shadow-sm); text-align: center; }
+.sc-val { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 800; color: var(--blue); }
+.sc-lbl { font-size: 10px; color: var(--gray-500); margin-top: 3px; }
+
+/* Responsive tweaks */
+@media (max-width: 700px) {
+  .creator-grid { grid-template-columns: 1fr; }
+  .sim-layout { grid-template-columns: 1fr; }
+  .metrics-row { grid-template-columns: 1fr 1fr; }
+  .launch-grid { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+  .success-cards { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SCREEN 0 — SPLASH
+══════════════════════════════════════════════════════════════ -->
+<div id="s0" class="screen active">
+  <div class="splash-content">
+    <div class="splash-badge">🇮🇳 Made for Indian SMBs</div>
+    <div class="splash-title">Reelax <span>Launch</span></div>
+    <div class="splash-tagline">Launch a trusted, data-backed influencer campaign in under 10 minutes — right creator, right price, measurable results.</div>
+    <div class="splash-stats">
+      <div class="stat-box"><div class="stat-num">2.5L+</div><div class="stat-lbl">Verified Creators</div></div>
+      <div class="stat-box"><div class="stat-num">10 min</div><div class="stat-lbl">Avg. Launch Time</div></div>
+      <div class="stat-box"><div class="stat-num">500+</div><div class="stat-lbl">Brands Trust Us</div></div>
+    </div>
+    <button class="splash-btn" onclick="goTo(1)">
+      Start Your Campaign <span>→</span>
+    </button>
+    <div class="splash-note">No expertise needed. No agency required.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SCREEN 1 — ONBOARDING (CONVERSATIONAL)
+══════════════════════════════════════════════════════════════ -->
+<div id="s1" class="screen">
+  <div class="topbar">
+    <div class="logo"><div class="logo-dot"></div>Reelax <span>Launch</span></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-steps">
+        <div class="pstep active"><div class="pstep-dot">1</div><span>Strategy</span></div>
+        <div class="pstep-line"></div>
+        <div class="pstep"><div class="pstep-dot">2</div><span>Creators</span></div>
+        <div class="pstep-line"></div>
+        <div class="pstep"><div class="pstep-dot">3</div><span>Budget</span></div>
+        <div class="pstep-line"></div>
+        <div class="pstep"><div class="pstep-dot">4</div><span>Launch</span></div>
+      </div>
+    </div>
+    <div class="user-chip"><div class="avatar">R</div>Riya's Brand</div>
+  </div>
+  <div class="page-body">
+    <div class="page-title">Let's build your campaign strategy</div>
+    <div class="page-sub">Answer a few quick questions. We'll handle the rest.</div>
+    <div id="chat-log" class="chat-container">
+      <!-- Messages injected by JS -->
+    </div>
+    <div id="chat-input-area" style="margin-top:16px;"></div>
+  </div>
+  <div class="bottombar">
+    <span class="step-counter" id="s1-step">Step 1 of 4</span>
+    <button class="btn btn-secondary" onclick="goTo(0)">← Back</button>
+    <button class="btn btn-primary" id="s1-next" onclick="goTo(2)" style="display:none">View Matched Creators →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SCREEN 2 — INFLUENCER DISCOVERY
+══════════════════════════════════════════════════════════════ -->
+<div id="s2" class="screen">
+  <div class="topbar">
+    <div class="logo"><div class="logo-dot"></div>Reelax <span>Launch</span></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-steps">
+        <div class="pstep done"><div class="pstep-dot">✓</div><span>Strategy</span></div>
+        <div class="pstep-line done"></div>
+        <div class="pstep active"><div class="pstep-dot">2</div><span>Creators</span></div>
+        <div class="pstep-line"></div>
+        <div class="pstep"><div class="pstep-dot">3</div><span>Budget</span></div>
+        <div class="pstep-line"></div>
+        <div class="pstep"><div class="pstep-dot">4</div><span>Launch</span></div>
+      </div>
+    </div>
+    <div class="user-chip"><div class="avatar">R</div>Riya's Brand</div>
+  </div>
+  <div class="page-body wide">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+      <div>
+        <div class="page-title">Your Top Matched Creators</div>
+        <div class="page-sub">Ranked by semantic match for skincare · ₹50K budget · Women 22–35 · Metro cities</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="tag tag-blue">Authenticity filter: ON</span>
+        <button class="btn btn-ghost btn-sm" onclick="toggleCompare()" id="comp-btn">Compare Selected</button>
+      </div>
+    </div>
+
+    <div id="compare-bar" class="compare-bar" style="display:none;">
+      <div class="compare-info">Comparing <span id="comp-count">0</span> creators side by side</div>
+      <button class="btn btn-sm btn-primary" onclick="showComparison()">View Full Comparison →</button>
+    </div>
+
+    <!-- CREATOR CARDS -->
+    <div class="creator-grid" id="creator-grid">
+
+      <div class="creator-card" id="cc1" onclick="selectCreator(1)">
+        <div class="match-score match-high">96%</div>
+        <div class="creator-avatar" style="background:#FEF3C7;">🌿</div>
+        <div class="creator-name">Priya Sharma</div>
+        <div class="creator-handle">@priyaglows · Beauty & Skincare</div>
+        <div class="creator-stats">
+          <div class="cstat"><div class="cstat-val">142K</div><div class="cstat-lbl">Followers</div></div>
+          <div class="cstat"><div class="cstat-val">5.2%</div><div class="cstat-lbl">Eng. Rate</div></div>
+          <div class="cstat"><div class="cstat-val">3.1L</div><div class="cstat-lbl">Avg Views</div></div>
+          <div class="cstat"><div class="cstat-val">87%</div><div class="cstat-lbl">Campaigns Met</div></div>
+        </div>
+        <div class="auth-bar-wrap">
+          <div class="auth-bar-top"><span>Authentic Audience</span><span style="font-weight:600;color:var(--green)">91%</span></div>
+          <div class="auth-bar"><div class="auth-bar-fill" style="width:91%"></div></div>
+        </div>
+        <div class="price-row">
+          <div><div class="price-val">₹16,500/Reel</div><div class="text-sm text-muted mt-8"><span class="tag tag-green" style="font-size:10px">Fair Market</span></div></div>
+          <div class="tag tag-green">Available ✓</div>
+        </div>
+      </div>
+
+      <div class="creator-card" id="cc2" onclick="selectCreator(2)">
+        <div class="match-score match-high">91%</div>
+        <div class="creator-avatar" style="background:#E0F2FE;">💄</div>
+        <div class="creator-name">Ananya Kapoor</div>
+        <div class="creator-handle">@ananyabeauty · Beauty & Lifestyle</div>
+        <div class="creator-stats">
+          <div class="cstat"><div class="cstat-val">98K</div><div class="cstat-lbl">Followers</div></div>
+          <div class="cstat"><div class="cstat-val">6.8%</div><div class="cstat-lbl">Eng. Rate</div></div>
+          <div class="cstat"><div class="cstat-val">2.4L</div><div class="cstat-lbl">Avg Views</div></div>
+          <div class="cstat"><div class="cstat-val">79%</div><div class="cstat-lbl">Campaigns Met</div></div>
+        </div>
+        <div class="auth-bar-wrap">
+          <div class="auth-bar-top"><span>Authentic Audience</span><span style="font-weight:600;color:var(--green)">88%</span></div>
+          <div class="auth-bar"><div class="auth-bar-fill" style="width:88%"></div></div>
+        </div>
+        <div class="price-row">
+          <div><div class="price-val">₹12,000/Reel</div><div class="text-sm text-muted mt-8"><span class="tag tag-green" style="font-size:10px">Fair Market</span></div></div>
+          <div class="tag tag-green">Available ✓</div>
+        </div>
+      </div>
+
+      <div class="creator-card" id="cc3" onclick="selectCreator(3)">
+        <div class="match-score match-med">84%</div>
+        <div class="creator-avatar" style="background:#F3E8FF;">✨</div>
+        <div class="creator-name">Meera Nair</div>
+        <div class="creator-handle">@meeranaturals · Natural Beauty</div>
+        <div class="creator-stats">
+          <div class="cstat"><div class="cstat-val">76K</div><div class="cstat-lbl">Followers</div></div>
+          <div class="cstat"><div class="cstat-val">7.4%</div><div class="cstat-lbl">Eng. Rate</div></div>
+          <div class="cstat"><div class="cstat-val">1.9L</div><div class="cstat-lbl">Avg Views</div></div>
+          <div class="cstat"><div class="cstat-val">82%</div><div class="cstat-lbl">Campaigns Met</div></div>
+        </div>
+        <div class="auth-bar-wrap">
+          <div class="auth-bar-top"><span>Authentic Audience</span><span style="font-weight:600;color:var(--green)">94%</span></div>
+          <div class="auth-bar"><div class="auth-bar-fill" style="width:94%"></div></div>
+        </div>
+        <div class="price-row">
+          <div><div class="price-val">₹9,500/Reel</div><div class="text-sm text-muted mt-8"><span class="tag tag-blue" style="font-size:10px">Below Market ↓</span></div></div>
+          <div class="tag tag-green">Available ✓</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- COMPARISON TABLE (hidden by default) -->
+    <div id="comp-view" style="display:none;">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Side-by-Side Comparison</div>
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>🌿 Priya Sharma</th>
+              <th>💄 Ananya Kapoor</th>
+              <th>✨ Meera Nair</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="comp-top">
+              <td class="metric-name">Match Score</td>
+              <td class="winner">96% ⭐ Best Match</td>
+              <td>91%</td>
+              <td>84%</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Followers</td>
+              <td class="winner">142K</td>
+              <td>98K</td>
+              <td>76K</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Eng. Rate</td>
+              <td>5.2%</td>
+              <td class="winner">6.8% ⭐</td>
+              <td>7.4%</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Avg Reel Views</td>
+              <td class="winner">3.1L ⭐</td>
+              <td>2.4L</td>
+              <td>1.9L</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Authentic Audience</td>
+              <td>91%</td>
+              <td>88%</td>
+              <td class="winner">94% ⭐</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Past Campaign Success</td>
+              <td class="winner">87% ⭐</td>
+              <td>79%</td>
+              <td>82%</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Price / Reel</td>
+              <td>₹16,500</td>
+              <td>₹12,000</td>
+              <td class="winner">₹9,500 ⭐</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Audience: Women 22–35</td>
+              <td class="winner">68% ⭐</td>
+              <td>61%</td>
+              <td>72%</td>
+            </tr>
+            <tr>
+              <td class="metric-name">Market Pricing</td>
+              <td><span class="tag tag-green">Fair</span></td>
+              <td><span class="tag tag-green">Fair</span></td>
+              <td><span class="tag tag-blue">Below Market</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="insight-box mt-16">
+          <div class="insight-icon">💡</div>
+          <div class="insight-text">Recommendation: Select Priya + Meera for the best reach-to-cost ratio. Priya brings the highest reach and Meera brings the highest authenticity + lowest CPM. Together they cover 68% of your target audience with 18% better CPM than category average.</div>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:10px;">
+          <button class="btn btn-ghost btn-sm" onclick="hideComparison()">← Back to Grid</button>
+          <button class="btn btn-primary btn-sm" onclick="selectBoth(); goTo(3);">Select Priya + Meera → Budget Sim</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottombar">
+    <span class="step-counter">Select up to 3 creators · <span id="sel-count">0</span> selected</span>
+    <button class="btn btn-secondary" onclick="goTo(1)">← Back</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Simulate Budget & ROI →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SCREEN 3 — BUDGET SIMULATOR
+══════════════════════════════════════════════════════════════ -->
+<div id="s3" class="screen">
+  <div class="topbar">
+    <div class="logo"><div class="logo-dot"></div>Reelax <span>Launch</span></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-steps">
+        <div class="pstep done"><div class="pstep-dot">✓</div><span>Strategy</span></div>
+        <div class="pstep-line done"></div>
+        <div class="pstep done"><div class="pstep-dot">✓</div><span>Creators</span></div>
+        <div class="pstep-line done"></div>
+        <div class="pstep active"><div class="pstep-dot">3</div><span>Budget</span></div>
+        <div class="pstep-line"></div>
+        <div class="pstep"><div class="pstep-dot">4</div><span>Launch</span></div>
+      </div>
+    </div>
+    <div class="user-chip"><div class="avatar">R</div>Riya's Brand</div>
+  </div>
+  <div class="page-body wide">
+    <div class="page-title">Budget Simulator & ROI Predictor</div>
+    <div class="page-sub">Adjust your budget and see predicted results before committing a single rupee.</div>
+
+    <div class="sim-layout">
+      <!-- LEFT: Controls + Results -->
+      <div>
+        <div class="card">
+          <div class="card-title">Adjust Your Budget</div>
+          <div class="card-sub">Drag to see how reach and ROI change in real time.</div>
+
+          <div class="budget-slider-wrap">
+            <div class="slider-label">
+              <span class="slider-label-text">Total Campaign Budget</span>
+              <span class="slider-value" id="budget-display">₹50,000</span>
+            </div>
+            <input type="range" min="20000" max="150000" step="5000" value="50000" id="budget-slider" oninput="updateSim(this.value)">
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--gray-400,#9CA3AF); margin-top:4px;">
+              <span>₹20K</span><span>₹1.5L</span>
+            </div>
+          </div>
+
+          <div class="roi-grid">
+            <div class="roi-card highlight">
+              <div class="roi-val" id="sim-reach">2,15,000</div>
+              <div class="roi-lbl">Estimated Reach</div>
+            </div>
+            <div class="roi-card">
+              <div class="roi-val" id="sim-eng">11,200</div>
+              <div class="roi-lbl">Est. Engagements</div>
+              <div class="roi-bench bench-good" id="sim-er">ER: 5.2%</div>
+            </div>
+            <div class="roi-card">
+              <div class="roi-val" id="sim-cpm">₹155</div>
+              <div class="roi-lbl">Estimated CPM</div>
+              <div class="roi-bench bench-good" id="sim-cpm-bench">18% below avg ✓</div>
+            </div>
+            <div class="roi-card">
+              <div class="roi-val" id="sim-cpe">₹3.1</div>
+              <div class="roi-lbl">Cost per Engagement</div>
+              <div class="roi-bench bench-good" id="sim-cpe-bench">23% better than avg ✓</div>
+            </div>
+          </div>
+
+          <div class="insight-box" id="sim-insight">
+            <div class="insight-icon">✅</div>
+            <div class="insight-text" id="sim-insight-text">Your ₹50K can reach ~2.15L people at ₹155 CPM — 18% more efficient than the skincare category average of ₹189 CPM.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Benchmark Comparison</div>
+          <div class="card-sub">Your campaign vs. category average (skincare · micro-influencer · similar budget)</div>
+          <div class="bench-bar-wrap">
+            <div class="bench-row">
+              <div class="bench-label">Your CPM</div>
+              <div class="bench-track"><div class="bench-fill bench-you" id="bench-you-bar" style="width:60%"></div></div>
+              <div class="bench-num" id="bench-you-val">₹155</div>
+            </div>
+            <div class="bench-row">
+              <div class="bench-label">Avg CPM</div>
+              <div class="bench-track"><div class="bench-fill bench-avg-line" style="width:76%"></div></div>
+              <div class="bench-num">₹189</div>
+            </div>
+            <div class="bench-row">
+              <div class="bench-label">Your ER%</div>
+              <div class="bench-track"><div class="bench-fill bench-you" style="width:78%"></div></div>
+              <div class="bench-num">5.2%</div>
+            </div>
+            <div class="bench-row">
+              <div class="bench-label">Avg ER%</div>
+              <div class="bench-track"><div class="bench-fill bench-avg-line" style="width:54%"></div></div>
+              <div class="bench-num">4.1%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Allocation -->
+      <div>
+        <div class="card">
+          <div class="card-title">Budget Allocation</div>
+          <div class="card-sub">How your budget is distributed across creators and formats.</div>
+          <div class="alloc-table">
+            <div class="alloc-row">
+              <div class="alloc-avatar" style="background:#FEF3C7">🌿</div>
+              <div class="alloc-info">
+                <div class="alloc-name">Priya Sharma</div>
+                <div class="alloc-detail">1 Reel + 1 Story · @priyaglows</div>
+              </div>
+              <div class="alloc-right">
+                <div class="alloc-price" id="alloc-p1">₹19,000</div>
+                <div class="alloc-reach">~1.2L reach</div>
+              </div>
+            </div>
+            <div class="alloc-row">
+              <div class="alloc-avatar" style="background:#F3E8FF">✨</div>
+              <div class="alloc-info">
+                <div class="alloc-name">Meera Nair</div>
+                <div class="alloc-detail">1 Reel + 1 Story · @meeranaturals</div>
+              </div>
+              <div class="alloc-right">
+                <div class="alloc-price" id="alloc-p2">₹11,500</div>
+                <div class="alloc-reach">~0.95L reach</div>
+              </div>
+            </div>
+            <div class="alloc-row">
+              <div class="alloc-avatar" style="background:#F0FDF4">🎯</div>
+              <div class="alloc-info">
+                <div class="alloc-name">Platform Fee</div>
+                <div class="alloc-detail">Managed campaign + escrow</div>
+              </div>
+              <div class="alloc-right">
+                <div class="alloc-price" id="alloc-fee">₹4,500</div>
+                <div class="alloc-reach">9% of budget</div>
+              </div>
+            </div>
+          </div>
+          <div style="background:var(--gray-50); border-radius:var(--radius-xs); padding:12px 14px; margin-top:14px;">
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; color:var(--navy);">
+              <span>Total</span>
+              <span id="alloc-total">₹35,000</span>
+            </div>
+            <div style="font-size:11px; color:var(--gray-500); margin-top:4px;" id="alloc-remaining">₹15,000 remaining — consider adding a third creator</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Expected Range</div>
+          <div class="card-sub">Conservative · Expected · Optimistic</div>
+          <div style="display:flex; gap:10px; text-align:center;">
+            <div style="flex:1; background:var(--gray-50); border-radius:var(--radius-xs); padding:14px;">
+              <div style="font-size:11px; color:var(--gray-500); margin-bottom:6px;">Conservative</div>
+              <div style="font-family:Sora; font-size:18px; font-weight:700; color:var(--gray-500)" id="range-low">1.6L</div>
+              <div style="font-size:10px; color:var(--gray-400,#9CA3AF)">reach</div>
+            </div>
+            <div style="flex:1; background:var(--blue-pale); border-radius:var(--radius-xs); padding:14px; border:2px solid var(--blue);">
+              <div style="font-size:11px; color:var(--blue); font-weight:700; margin-bottom:6px;">Expected</div>
+              <div style="font-family:Sora; font-size:18px; font-weight:800; color:var(--blue)" id="range-mid">2.15L</div>
+              <div style="font-size:10px; color:var(--blue)">reach</div>
+            </div>
+            <div style="flex:1; background:var(--green-light); border-radius:var(--radius-xs); padding:14px;">
+              <div style="font-size:11px; color:var(--green); margin-bottom:6px;">Optimistic</div>
+              <div style="font-family:Sora; font-size:18px; font-weight:700; color:var(--green)" id="range-high">2.8L</div>
+              <div style="font-size:10px; color:var(--green)">reach</div>
+            </div>
+          </div>
+          <div class="insight-box" style="margin-top:14px; background:var(--green-light); border-color:#86EFAC;">
+            <div class="insight-icon">🏆</div>
+            <div class="insight-text" style="color:var(--green)">This allocation is 18% more cost-efficient than the skincare category average at this budget range.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottombar">
+    <span class="step-counter">Predicted CPM: <strong>₹155</strong> vs. ₹189 category avg</span>
+    <button class="btn btn-secondary" onclick="goTo(2)">← Back</button>
+    <button class="btn btn-green btn-lg" onclick="goTo(4)">Looks good — Launch Campaign →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SCREEN 4 — LAUNCH / CHECKOUT
+══════════════════════════════════════════════════════════════ -->
+<div id="s4" class="screen">
+  <div class="topbar">
+    <div class="logo"><div class="logo-dot"></div>Reelax <span>Launch</span></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-steps">
+        <div class="pstep done"><div class="pstep-dot">✓</div><span>Strategy</span></div>
+        <div class="pstep-line done"></div>
+        <div class="pstep done"><div class="pstep-dot">✓</div><span>Creators</span></div>
+        <div class="pstep-line done"></div>
+        <div class="pstep done"><div class="pstep-dot">✓</div><span>Budget</span></div>
+        <div class="pstep-line done"></div>
+        <div class="pstep active"><div class="pstep-dot">4</div><span>Launch</span></div>
+      </div>
+    </div>
+    <div class="user-chip"><div class="avatar">R</div>Riya's Brand</div>
+  </div>
+  <div class="page-body wide">
+    <div class="page-title">Launch Your Campaign</div>
+    <div class="page-sub">Fill your brief and confirm. We'll handle outreach, contracts, and payment escrow.</div>
+
+    <div class="launch-grid">
+      <!-- LEFT: Brief -->
+      <div>
+        <div class="card">
+          <div class="card-title">Campaign Brief</div>
+          <div class="card-sub">Creators will see this. Be clear — better briefs get better content.</div>
+
+          <div class="brief-field">
+            <label class="field-label">Campaign Name</label>
+            <input class="field-input" type="text" value="Riya's Natural Glow — Autumn Launch" />
+          </div>
+          <div class="brief-field">
+            <label class="field-label">Key Message (1–2 sentences)</label>
+            <textarea class="field-input field-textarea">Introduce our Natural Glow Serum to working women aged 22–35. Focus on the 'no harsh chemicals' angle and the visible glow in 7 days.</textarea>
+          </div>
+          <div class="two-col">
+            <div class="brief-field">
+              <label class="field-label">Content Format</label>
+              <select class="field-input">
+                <option selected>1 Reel + 1 Story</option>
+                <option>1 Reel only</option>
+                <option>2 Reels</option>
+              </select>
+            </div>
+            <div class="brief-field">
+              <label class="field-label">Posting Window</label>
+              <select class="field-input">
+                <option selected>Recommended (Tue–Thu, 8–10pm)</option>
+                <option>Custom schedule</option>
+              </select>
+            </div>
+          </div>
+          <div class="brief-field">
+            <label class="field-label">Brand Hashtags</label>
+            <input class="field-input" type="text" value="#NaturalGlowSerum #RiyaSkincare #GlowNaturally" />
+          </div>
+          <div class="brief-field">
+            <label class="field-label">Dos</label>
+            <textarea class="field-input" style="min-height:60px">Show the product texture. Authentic skin demonstration. Mention "7-day visible glow."</textarea>
+          </div>
+          <div class="brief-field">
+            <label class="field-label">Don'ts</label>
+            <textarea class="field-input" style="min-height:60px">No heavy filters on skin. No competitor comparisons. Don't alter the product name.</textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Selected Creators</div>
+          <div class="creator-list-compact">
+            <div class="creator-compact-row">
+              <div class="cc-avatar" style="background:#FEF3C7">🌿</div>
+              <div class="cc-info">
+                <div class="cc-name">Priya Sharma</div>
+                <div class="cc-del">1 Reel + 1 Story · @priyaglows · 142K followers</div>
+              </div>
+              <div class="cc-price">₹19,000</div>
+            </div>
+            <div class="creator-compact-row">
+              <div class="cc-avatar" style="background:#F3E8FF">✨</div>
+              <div class="cc-info">
+                <div class="cc-name">Meera Nair</div>
+                <div class="cc-del">1 Reel + 1 Story · @meeranaturals · 76K followers</div>
+              </div>
+              <div class="cc-price">₹11,500</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Order Summary -->
+      <div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;">Order Summary</div>
+          <div class="order-summary">
+            <div class="order-row"><span>Priya Sharma (Reel + Story)</span><span>₹19,000</span></div>
+            <div class="order-row"><span>Meera Nair (Reel + Story)</span><span>₹11,500</span></div>
+            <div class="order-row"><span>Platform fee (9%)</span><span>₹2,745</span></div>
+            <div class="order-row total"><span>Total</span><span>₹33,245</span></div>
+          </div>
+
+          <div class="escrow-note">
+            🔒 Payment held in escrow — released only when content is approved and posted
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <div class="section-label">Expected Timeline</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; align-items:center; gap:12px; font-size:13px;">
+                <div style="width:24px;height:24px;border-radius:50%;background:var(--blue);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">1</div>
+                <div><strong>Today</strong> — Brief sent to creators</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; font-size:13px;">
+                <div style="width:24px;height:24px;border-radius:50%;background:var(--gray-300);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">2</div>
+                <div><strong>Day 2–3</strong> — Creators accept & confirm</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; font-size:13px;">
+                <div style="width:24px;height:24px;border-radius:50%;background:var(--gray-300);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">3</div>
+                <div><strong>Day 5–7</strong> — Content submitted for your approval</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; font-size:13px;">
+                <div style="width:24px;height:24px;border-radius:50%;background:var(--gray-300);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">4</div>
+                <div><strong>Day 8–10</strong> — Content goes live at optimal time</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--green-light); border-radius:var(--radius-xs); padding:12px 14px; margin-bottom:16px;">
+            <div style="font-size:12px; color:var(--green); font-weight:600;">📊 Predicted Outcome</div>
+            <div style="font-size:13px; color:var(--green); margin-top:4px; line-height:1.5;">~2.15L reach · ~11,200 engagements · CPM ₹155 (18% below avg)</div>
+          </div>
+
+          <button class="btn btn-green btn-full btn-lg" onclick="launchCampaign()">
+            🚀 Launch Campaign — ₹33,245
+          </button>
+          <div style="font-size:11px; color:var(--gray-400,#9CA3AF); text-align:center; margin-top:8px;">Paid securely via Razorpay · Released on content approval</div>
+        </div>
+
+        <div class="card card-sm" style="background:var(--blue-pale); border:1px solid #BFDBFE;">
+          <div style="font-size:12px; font-weight:600; color:var(--blue); margin-bottom:6px;">👁️ What happens next</div>
+          <div style="font-size:12px; color:var(--gray-700); line-height:1.6;">
+            Once you launch, you'll get a live dashboard to track performance in real time. If any creator doesn't respond within 48 hours, we'll automatically suggest a replacement.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottombar">
+    <button class="btn btn-secondary" onclick="goTo(3)">← Back</button>
+    <button class="btn btn-green btn-lg" onclick="launchCampaign()">🚀 Launch Campaign</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SCREEN 5 — LIVE DASHBOARD
+══════════════════════════════════════════════════════════════ -->
+<div id="s5" class="screen">
+  <div class="topbar">
+    <div class="logo"><div class="logo-dot"></div>Reelax <span>Launch</span></div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="health-badge health-amber"><div class="health-dot"></div>Campaign: Day 3 · Needs Attention</div>
+    </div>
+    <div class="user-chip"><div class="avatar">R</div>Riya's Brand</div>
+  </div>
+  <div class="page-body wide">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <div>
+        <div class="page-title">Campaign Dashboard</div>
+        <div class="page-sub">Natural Glow Serum — Live since 3 days · Last updated 2 hours ago</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="goTo(6)">View Final Report →</button>
+    </div>
+
+    <!-- ALERT -->
+    <div class="alert-box">
+      <div class="alert-icon">⚠️</div>
+      <div>
+        <div class="alert-title">Optimisation Opportunity Detected</div>
+        <div class="alert-body">Creator B (Ananya Kapoor) posted at 2pm Sunday — 38% below predicted reach. Based on similar campaigns, a Story repost on Tuesday 8–10pm typically recovers 22% of projected shortfall.</div>
+        <div class="alert-actions">
+          <button class="btn btn-sm btn-primary" onclick="this.textContent='✓ Action Taken'; this.disabled=true; this.style.background='var(--green)';">Request Story Repost</button>
+          <button class="btn btn-sm btn-secondary">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="metrics-row">
+      <div class="metric-card mc-blue">
+        <div class="metric-label">Total Reach</div>
+        <div class="metric-val">1.42L</div>
+        <div class="metric-sub">vs 2.15L predicted <span class="metric-warn">(66%)</span></div>
+      </div>
+      <div class="metric-card mc-green">
+        <div class="metric-label">Engagements</div>
+        <div class="metric-val">7,840</div>
+        <div class="metric-sub">ER: <span class="metric-good">5.5%</span> · Above avg</div>
+      </div>
+      <div class="metric-card mc-orange">
+        <div class="metric-label">CPM (so far)</div>
+        <div class="metric-val">₹162</div>
+        <div class="metric-sub">Category avg: ₹189 <span class="metric-good">↓ 14%</span></div>
+      </div>
+      <div class="metric-card mc-purple">
+        <div class="metric-label">Profile Visits</div>
+        <div class="metric-val">2,340</div>
+        <div class="metric-sub">Bio link clicks: <span class="metric-good">318</span></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <!-- Creator Performance -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Creator Performance</div>
+        <div class="creator-perf-table">
+          <div class="cpt-row">
+            <div style="font-size:18px; flex-shrink:0">🌿</div>
+            <div class="cpt-name">Priya Sharma</div>
+            <div class="cpt-bar-wrap">
+              <div style="font-size:10px; color:var(--gray-500); margin-bottom:3px;">92% of predicted reach</div>
+              <div class="cpt-bar-track"><div class="cpt-bar-fill cpt-bar-green" style="width:92%"></div></div>
+            </div>
+            <div class="cpt-pct">92%</div>
+            <div class="cpt-status"><span class="tag tag-green">On Track</span></div>
+          </div>
+          <div class="cpt-row">
+            <div style="font-size:18px; flex-shrink:0">✨</div>
+            <div class="cpt-name">Meera Nair</div>
+            <div class="cpt-bar-wrap">
+              <div style="font-size:10px; color:var(--gray-500); margin-bottom:3px;">88% of predicted reach</div>
+              <div class="cpt-bar-track"><div class="cpt-bar-fill cpt-bar-blue" style="width:88%"></div></div>
+            </div>
+            <div class="cpt-pct">88%</div>
+            <div class="cpt-status"><span class="tag tag-green">On Track</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Funnel Analytics -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Funnel Analytics</div>
+        <div class="funnel">
+          <div class="funnel-row">
+            <div class="funnel-label">Impressions</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar" style="background:var(--navy); width:100%"><span>1,42,000</span></div>
+            </div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Profile Visits</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar" style="background:var(--blue); width:74%"><span>2,340</span></div>
+            </div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Link Clicks</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar" style="background:var(--teal); width:48%"><span>318</span></div>
+            </div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Site Visits</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar" style="background:var(--green); width:30%"><span>189</span></div>
+            </div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Purchases</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar" style="background:var(--orange); width:12%"><span>24</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:11px; color:var(--gray-500); margin-top:12px;">Purchase data via UTM tracking · 3 days elapsed · Campaign still live</div>
+      </div>
+    </div>
+
+    <!-- Posting Time Analysis -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:6px;">Posting Time Performance</div>
+      <div class="card-sub">Reach distribution by posting time — showing why timing matters</div>
+      <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:8px; align-items:end; height:100px; padding:8px 0;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%">
+          <div style="flex:1;display:flex;align-items:flex-end;width:100%">
+            <div style="width:100%;background:var(--gray-200,#E5E7EB);border-radius:3px 3px 0 0;height:15%"></div>
+          </div>
+          <div style="font-size:10px;color:var(--gray-500)">Mon</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%">
+          <div style="flex:1;display:flex;align-items:flex-end;width:100%">
+            <div style="width:100%;background:var(--blue);border-radius:3px 3px 0 0;height:92%"></div>
+          </div>
+          <div style="font-size:10px;color:var(--blue);font-weight:700">Tue ⭐</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%">
+          <div style="flex:1;display:flex;align-items:flex-end;width:100%">
+            <div style="width:100%;background:var(--blue);border-radius:3px 3px 0 0;height:78%"></div>
+          </div>
+          <div style="font-size:10px;color:var(--gray-500)">Wed</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%">
+          <div style="flex:1;display:flex;align-items:flex-end;width:100%">
+            <div style="width:100%;background:var(--teal);border-radius:3px 3px 0 0;height:65%"></div>
+          </div>
+          <div style="font-size:10px;color:var(--gray-500)">Thu</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%">
+          <div style="flex:1;display:flex;align-items:flex-end;width:100%">
+            <div style="width:100%;background:var(--gray-200,#E5E7EB);border-radius:3px 3px 0 0;height:40%"></div>
+          </div>
+          <div style="font-size:10px;color:var(--gray-500)">Fri</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%">
+          <div style="flex:1;display:flex;align-items:flex-end;width:100%">
+            <div style="width:100%;background:var(--gray-200,#E5E7EB);border-radius:3px 3px 0 0;height:25%"></div>
+          </div>
+          <div style="font-size:10px;color:var(--gray-500)">Sat</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%">
+          <div style="flex:1;display:flex;align-items:flex-end;width:100%">
+            <div style="width:100%;background:var(--orange);border-radius:3px 3px 0 0;height:20%"></div>
+          </div>
+          <div style="font-size:10px;color:var(--orange);font-weight:600">Sun ⚠️</div>
+        </div>
+      </div>
+      <div style="font-size:11px; color:var(--gray-500); margin-top:4px;">Tuesday 8–10pm drove 40% of total reach · Sunday 2pm (Creator 2's post) underperformed by 38%</div>
+    </div>
+  </div>
+  <div class="bottombar">
+    <button class="btn btn-secondary" onclick="goTo(4)">← Campaign Details</button>
+    <button class="btn btn-primary" onclick="goTo(6)">View Final Report →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SCREEN 6 — FINAL REPORT
+══════════════════════════════════════════════════════════════ -->
+<div id="s6" class="screen">
+  <div class="topbar">
+    <div class="logo"><div class="logo-dot"></div>Reelax <span>Launch</span></div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="health-badge health-green"><div class="health-dot"></div>Campaign Complete</div>
+    </div>
+    <div class="user-chip"><div class="avatar">R</div>Riya's Brand</div>
+  </div>
+  <div class="page-body wide">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+      <div>
+        <div class="page-title">Campaign Final Report</div>
+        <div class="page-sub">Natural Glow Serum · 10-day campaign · Auto-generated</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm">⬇ Download PDF</button>
+        <button class="btn btn-ghost btn-sm">📤 Share Report</button>
+      </div>
+    </div>
+
+    <!-- Summary metrics -->
+    <div class="metrics-row">
+      <div class="metric-card mc-blue">
+        <div class="metric-label">Total Reach</div>
+        <div class="metric-val">2.24L</div>
+        <div class="metric-sub">vs 2.15L predicted <span class="metric-good">(104%)</span></div>
+      </div>
+      <div class="metric-card mc-green">
+        <div class="metric-label">Total Engagements</div>
+        <div class="metric-val">12,480</div>
+        <div class="metric-sub">ER: <span class="metric-good">5.6%</span> · 37% above avg</div>
+      </div>
+      <div class="metric-card mc-orange">
+        <div class="metric-label">Final CPM</div>
+        <div class="metric-val">₹148</div>
+        <div class="metric-sub">21% better than avg <span class="metric-good">↓</span></div>
+      </div>
+      <div class="metric-card mc-purple">
+        <div class="metric-label">Est. ROI</div>
+        <div class="metric-val">3.4x</div>
+        <div class="metric-sub">Based on 41 attributed sales</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Creator Scorecards</div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="background:var(--green-light);border-radius:var(--radius-sm);padding:14px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <span style="font-size:20px">🌿</span>
+              <div>
+                <div style="font-weight:700;font-size:13px;color:var(--navy)">Priya Sharma</div>
+                <div style="font-size:11px;color:var(--green)">⭐ Top Performer</div>
+              </div>
+              <div class="tag tag-green" style="margin-left:auto">Rebook</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+              <div><div style="font-family:Sora;font-size:16px;font-weight:700;color:var(--navy)">1.38L</div><div style="font-size:10px;color:var(--gray-500)">Reach</div></div>
+              <div><div style="font-family:Sora;font-size:16px;font-weight:700;color:var(--navy)">5.8%</div><div style="font-size:10px;color:var(--gray-500)">ER</div></div>
+              <div><div style="font-family:Sora;font-size:16px;font-weight:700;color:var(--navy)">₹138</div><div style="font-size:10px;color:var(--gray-500)">CPM</div></div>
+            </div>
+          </div>
+          <div style="background:var(--blue-pale);border-radius:var(--radius-sm);padding:14px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <span style="font-size:20px">✨</span>
+              <div>
+                <div style="font-weight:700;font-size:13px;color:var(--navy)">Meera Nair</div>
+                <div style="font-size:11px;color:var(--blue)">Good Performance</div>
+              </div>
+              <div class="tag tag-blue" style="margin-left:auto">Consider</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+              <div><div style="font-family:Sora;font-size:16px;font-weight:700;color:var(--navy)">0.86L</div><div style="font-size:10px;color:var(--gray-500)">Reach</div></div>
+              <div><div style="font-family:Sora;font-size:16px;font-weight:700;color:var(--navy)">5.3%</div><div style="font-size:10px;color:var(--gray-500)">ER</div></div>
+              <div><div style="font-family:Sora;font-size:16px;font-weight:700;color:var(--navy)">₹158</div><div style="font-size:10px;color:var(--gray-500)">CPM</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">What Worked & What to Change</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <span style="font-size:16px;flex-shrink:0">✅</span>
+            <div style="font-size:13px;color:var(--gray-700);line-height:1.5">Tuesday 8–10pm posts drove 62% of total reach — stick to this window.</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <span style="font-size:16px;flex-shrink:0">✅</span>
+            <div style="font-size:13px;color:var(--gray-700);line-height:1.5">Reel format outperformed Stories 4:1 for reach. Allocate more to Reels next time.</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <span style="font-size:16px;flex-shrink:0">⚡</span>
+            <div style="font-size:13px;color:var(--gray-700);line-height:1.5">Adding 1 more micro-creator would have increased reach by an estimated 35% at similar CPM efficiency.</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <span style="font-size:16px;flex-shrink:0">📍</span>
+            <div style="font-size:13px;color:var(--gray-700);line-height:1.5">Tier-2 cities showed 18% higher engagement than metro — consider a vernacular creator next campaign.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Next Campaign Recommendation -->
+    <div class="card" style="background:linear-gradient(135deg, var(--navy), #1D5FD4); color:white; border:none;">
+      <div style="display:flex;align-items:flex-start;gap:16px;">
+        <div style="font-size:36px;flex-shrink:0">🚀</div>
+        <div style="flex:1;">
+          <div style="font-family:Sora;font-size:17px;font-weight:700;color:white;margin-bottom:6px;">Next Campaign Recommendation</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.8);line-height:1.6;margin-bottom:16px;">
+            Based on this campaign's data: increase budget to ₹70K, keep Priya Sharma, add 1 Tier-2 city micro-creator (Hindi-speaking, natural beauty niche), and allocate 70% to Reels. Predicted improvement: <strong style="color:#60A5FA">+35% reach · CPM stays at ₹148 · Est. ROI 4.1x</strong>
+          </div>
+          <button class="btn btn-lg" style="background:white;color:var(--navy);font-weight:700;" onclick="goTo(1)">
+            Launch Next Campaign →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottombar">
+    <button class="btn btn-secondary" onclick="goTo(5)">← Live Dashboard</button>
+    <button class="btn btn-primary" onclick="goTo(1)">Start New Campaign →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  JAVASCRIPT
+══════════════════════════════════════════════════════════════ -->
+<script>
+// ── SCREEN NAVIGATION ──────────────────────────────────────
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + n).classList.add('active');
+  window.scrollTo(0, 0);
+  if (n === 1) initChat();
+  if (n === 2) initCreators();
+}
+
+// ── ONBOARDING CHAT ─────────────────────────────────────────
+const chatSteps = [
+  {
+    bot: "Hi Riya! 👋 I'm your campaign co-pilot. Let's build your strategy in a few quick questions. What's the main goal of this campaign?",
+    type: 'choices',
+    choices: [
+      { icon: '📢', label: 'Brand Awareness', val: 'awareness' },
+      { icon: '🛒', label: 'Product Sales', val: 'sales' },
+      { icon: '🌐', label: 'Website Traffic', val: 'traffic' },
+      { icon: '📸', label: 'Content / UGC', val: 'ugc' },
+    ],
+    userText: (v) => ({ awareness: '📢 Brand Awareness', sales: '🛒 Product Sales', traffic: '🌐 Website Traffic', ugc: '📸 Content / UGC' })[v]
+  },
+  {
+    bot: "Great choice! Product sales campaigns work best with micro-influencers who have high conversion history. What's your product category?",
+    type: 'choices',
+    choices: [
+      { icon: '✨', label: 'Beauty & Skincare', val: 'beauty' },
+      { icon: '🍕', label: 'Food & Beverage', val: 'food' },
+      { icon: '👗', label: 'Fashion', val: 'fashion' },
+      { icon: '💪', label: 'Health & Fitness', val: 'health' },
+    ],
+    userText: (v) => ({ beauty: '✨ Beauty & Skincare', food: '🍕 Food & Beverage', fashion: '👗 Fashion', health: '💪 Health & Fitness' })[v]
+  },
+  {
+    bot: "Perfect — we have 3,400+ verified skincare creators. Who is your target audience?",
+    type: 'choices',
+    choices: [
+      { icon: '👩', label: 'Women 22–35', val: 'w2235' },
+      { icon: '👨', label: 'Men 25–40', val: 'm2540' },
+      { icon: '🌍', label: 'All genders 18–30', val: 'all' },
+      { icon: '👩‍💼', label: 'Women 30–45', val: 'w3045' },
+    ],
+    userText: (v) => ({ w2235: '👩 Women 22–35', m2540: '👨 Men 25–40', all: '🌍 All 18–30', w3045: '👩‍💼 Women 30–45' })[v]
+  },
+  {
+    bot: "Got it. Last question — what's your campaign budget?",
+    type: 'budget',
+    userText: (v) => `₹${Number(v).toLocaleString('en-IN')}`,
+  }
+];
+
+let chatStep = 0;
+let chatDone = false;
+
+function initChat() {
+  if (chatDone) return;
+  const log = document.getElementById('chat-log');
+  log.innerHTML = '';
+  chatStep = 0;
+  renderBotMessage(chatSteps[0].bot, true);
+}
+
+function renderBotMessage(text, showInput = false) {
+  const log = document.getElementById('chat-log');
+  // Typing indicator
+  const typing = document.createElement('div');
+  typing.className = 'chat-bubble-wrap chat-bot';
+  typing.innerHTML = `<div class="chat-avatar">RL</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  log.appendChild(typing);
+  log.scrollTop = log.scrollHeight;
+
+  setTimeout(() => {
+    typing.remove();
+    const wrap = document.createElement('div');
+    wrap.className = 'chat-bubble-wrap chat-bot';
+    wrap.innerHTML = `<div class="chat-avatar">RL</div><div><div class="chat-name">Reelax Co-pilot</div><div class="chat-msg">${text}</div></div>`;
+    log.appendChild(wrap);
+    log.scrollTop = log.scrollHeight;
+    if (showInput) renderInput();
+  }, 900);
+}
+
+function renderInput() {
+  const area = document.getElementById('chat-input-area');
+  const step = chatSteps[chatStep];
+  area.innerHTML = '';
+  if (!step) return;
+
+  if (step.type === 'choices') {
+    const grid = document.createElement('div');
+    grid.className = 'choices-grid';
+    step.choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span class="choice-icon">${c.icon}</span>${c.label}`;
+      btn.onclick = () => handleChoice(c.val, step.userText(c.val));
+      grid.appendChild(btn);
+    });
+    area.appendChild(grid);
+  } else if (step.type === 'budget') {
+    const row = document.createElement('div');
+    row.className = 'input-row';
+    row.innerHTML = `
+      <input class="budget-input" type="number" id="budget-val" placeholder="e.g. 50000" value="50000" min="5000" max="500000" step="5000" />
+      <button class="btn btn-primary" onclick="handleBudget()">Set Budget →</button>
+    `;
+    area.appendChild(row);
+  }
+}
+
+function handleChoice(val, label) {
+  addUserMsg(label);
+  document.getElementById('chat-input-area').innerHTML = '';
+  chatStep++;
+  if (chatStep < chatSteps.length) {
+    renderBotMessage(chatSteps[chatStep].bot, true);
+    document.getElementById('s1-step').textContent = `Step ${Math.min(chatStep + 1, 4)} of 4`;
+  }
+}
+
+function handleBudget() {
+  const val = document.getElementById('budget-val').value || '50000';
+  addUserMsg(`₹${Number(val).toLocaleString('en-IN')}`);
+  document.getElementById('chat-input-area').innerHTML = '';
+  chatStep++;
+
+  // Show strategy summary
+  setTimeout(() => {
+    const log = document.getElementById('chat-log');
+    const typing = document.createElement('div');
+    typing.className = 'chat-bubble-wrap chat-bot';
+    typing.innerHTML = `<div class="chat-avatar">RL</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    log.appendChild(typing);
+    log.scrollTop = log.scrollHeight;
+    setTimeout(() => {
+      typing.remove();
+      const wrap = document.createElement('div');
+      wrap.className = 'chat-bubble-wrap chat-bot';
+      wrap.innerHTML = `<div class="chat-avatar">RL</div><div><div class="chat-name">Reelax Co-pilot</div><div class="chat-msg">
+        Perfect! Based on your inputs, here's your recommended strategy:
+        <div class="strategy-preview" style="margin-top:10px">
+          <div class="strategy-row"><span class="strategy-label">Creator tier</span><span class="strategy-value">3× Micro-influencers (50K–150K)</span></div>
+          <div class="strategy-row"><span class="strategy-label">Content format</span><span class="strategy-value">Reels + Stories (70/30 split)</span></div>
+          <div class="strategy-row"><span class="strategy-label">Predicted reach</span><span class="strategy-value">1.8L – 2.4L users</span></div>
+          <div class="strategy-row"><span class="strategy-label">Est. CPM</span><span class="strategy-value">₹155 vs ₹189 avg ✓</span></div>
+          <div class="strategy-row"><span class="strategy-label">Best posting time</span><span class="strategy-value">Tue–Thu, 8–10pm</span></div>
+        </div>
+        <br>Ready to see your matched creators? 🎯
+      </div></div>`;
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+      document.getElementById('s1-next').style.display = 'inline-flex';
+      chatDone = true;
+    }, 1200);
+  }, 200);
+}
+
+function addUserMsg(text) {
+  const log = document.getElementById('chat-log');
+  const wrap = document.createElement('div');
+  wrap.className = 'chat-bubble-wrap chat-user';
+  wrap.style.animationDelay = '0s';
+  wrap.innerHTML = `<div class="chat-avatar">R</div><div><div class="chat-name">Riya</div><div class="chat-msg">${text}</div></div>`;
+  log.appendChild(wrap);
+  log.scrollTop = log.scrollHeight;
+}
+
+// ── CREATOR SELECTION ──────────────────────────────────────
+let selectedCreators = new Set();
+let compareMode = false;
+
+function initCreators() {}
+
+function selectCreator(id) {
+  const card = document.getElementById('cc' + id);
+  if (selectedCreators.has(id)) {
+    selectedCreators.delete(id);
+    card.classList.remove('selected', 'compare-mode');
+  } else {
+    if (selectedCreators.size >= 3) return;
+    selectedCreators.add(id);
+    card.classList.add(compareMode ? 'compare-mode' : 'selected');
+  }
+  document.getElementById('sel-count').textContent = selectedCreators.size;
+  const cb = document.getElementById('compare-bar');
+  const cc = document.getElementById('comp-count');
+  if (selectedCreators.size >= 2) {
+    cb.style.display = 'flex';
+    cc.textContent = selectedCreators.size;
+  } else {
+    cb.style.display = 'none';
+  }
+}
+
+function toggleCompare() {
+  compareMode = !compareMode;
+  document.getElementById('comp-btn').textContent = compareMode ? 'Cancel Compare' : 'Compare Selected';
+}
+
+function showComparison() {
+  document.getElementById('creator-grid').style.display = 'none';
+  document.getElementById('comp-view').style.display = 'block';
+}
+
+function hideComparison() {
+  document.getElementById('creator-grid').style.display = 'grid';
+  document.getElementById('comp-view').style.display = 'none';
+}
+
+function selectBoth() {
+  selectedCreators.add(1); selectedCreators.add(3);
+  document.getElementById('cc1').classList.add('selected');
+  document.getElementById('cc3').classList.add('selected');
+  document.getElementById('sel-count').textContent = selectedCreators.size;
+}
+
+// ── BUDGET SIMULATOR ───────────────────────────────────────
+function updateSim(v) {
+  const budget = parseInt(v);
+  document.getElementById('budget-display').textContent = '₹' + budget.toLocaleString('en-IN');
+
+  const reach = Math.round(budget * 4.3);
+  const eng = Math.round(reach * 0.052);
+  const cpm = Math.round(140 + (150000 - budget) / 10000 * 3);
+  const cpe = (budget / eng).toFixed(1);
+  const reachL = (reach / 100000).toFixed(2);
+
+  document.getElementById('sim-reach').textContent = reach > 99999 ? reachL + 'L' : reach.toLocaleString('en-IN');
+  document.getElementById('sim-eng').textContent = eng.toLocaleString('en-IN');
+  document.getElementById('sim-cpm').textContent = '₹' + cpm;
+  document.getElementById('sim-cpe').textContent = '₹' + cpe;
+
+  const lowL = ((reach * 0.75) / 100000).toFixed(2);
+  const midL = reachL;
+  const highL = ((reach * 1.3) / 100000).toFixed(2);
+  document.getElementById('range-low').textContent = lowL + 'L';
+  document.getElementById('range-mid').textContent = midL + 'L';
+  document.getElementById('range-high').textContent = highL + 'L';
+
+  const pct = Math.round((cpm / 189) * 100 - 100);
+  const pctStr = pct < 0 ? Math.abs(pct) + '% below avg ✓' : pct + '% above avg';
+  document.getElementById('sim-cpm-bench').textContent = pct < 0 ? Math.abs(pct) + '% below avg ✓' : pct + '% above avg ⚠';
+  document.getElementById('sim-cpm-bench').className = 'roi-bench ' + (pct < 0 ? 'bench-good' : 'bench-avg');
+
+  const p1 = Math.round(budget * 0.38);
+  const p2 = Math.round(budget * 0.23);
+  const fee = Math.round(budget * 0.09);
+  const total = p1 + p2 + fee;
+  const rem = budget - total;
+
+  document.getElementById('alloc-p1').textContent = '₹' + p1.toLocaleString('en-IN');
+  document.getElementById('alloc-p2').textContent = '₹' + p2.toLocaleString('en-IN');
+  document.getElementById('alloc-fee').textContent = '₹' + fee.toLocaleString('en-IN');
+  document.getElementById('alloc-total').textContent = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('alloc-remaining').textContent = rem > 0 ? '₹' + rem.toLocaleString('en-IN') + ' remaining — consider adding a third creator' : 'Budget fully allocated';
+
+  const benchW = Math.min(Math.round((189 - cpm) / 189 * 100 + 30), 95);
+  document.getElementById('bench-you-bar').style.width = benchW + '%';
+  document.getElementById('bench-you-val').textContent = '₹' + cpm;
+
+  const insightEl = document.getElementById('sim-insight-text');
+  if (pct < 0) {
+    insightEl.textContent = `Your ₹${(budget/1000).toFixed(0)}K can reach ~${midL}L people at ₹${cpm} CPM — ${Math.abs(pct)}% more efficient than the skincare category average of ₹189 CPM.`;
+    document.getElementById('sim-insight').style.background = 'var(--green-light)';
+  } else {
+    insightEl.textContent = `At this budget, your CPM (₹${cpm}) is slightly above the category average of ₹189. Consider reducing to 2 creators for better efficiency.`;
+    document.getElementById('sim-insight').style.background = '#FEF9C3';
+  }
+}
+
+function launchCampaign() {
+  goTo(5);
+}
+
+// Init
+initChat();
+</script>
+</body>
+</html>
